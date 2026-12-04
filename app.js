@@ -405,70 +405,97 @@ function injectKronoluxeDossier() {
 document.addEventListener('DOMContentLoaded', injectKronoluxeDossier);
 document.addEventListener('click', injectKronoluxeDossier);
 (function () {
-  const KLX_COPY = {
+  const KLX_LUXURY_COPY = {
     watch:
-      "A heavy-build luxury watch crafted with a refined, commanding presence and substantial finish.",
+      "A distinguished luxury watch with timeless presence, refined craftsmanship, and commanding poise.",
     perfume:
-      "A distinguished luxury fragrance offering an elevated scent profile and lasting character.",
+      "A refined luxury fragrance offering a rich, composed scent profile with lasting character.",
     footwear:
-      "A refined luxury footwear piece designed for confident wear, clean presence, and effortless style.",
+      "A classic luxury footwear piece crafted for effortless poise, clean style, and refined presence.",
     accessories:
-      "A sharp luxury accessory crafted to complete a composed look with quiet authority.",
+      "A refined luxury accessory designed to complete an understated, composed look with distinction.",
     default:
-      "A curated luxury piece presented with clean refinement and composed character."
+      "KRONOLUXE presents a new, refined luxury house selecting standout pieces across top-tier collections."
   };
 
-  function resolveKlxCategory(el) {
-    const text = [
-      el.dataset.category || "",
-      el.getAttribute("data-category") || "",
-      el.textContent || ""
-    ]
-      .join(" ")
-      .toLowerCase();
+  function sanitizeTextNodes(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      if (!val) continue;
+      if (/TOP-TIER HEAVY CLONE|NOT\s*₹?\s*2K|CHEAP GRADE|HEAVY BUILD/i.test(val)) {
+        node.nodeValue = val
+          .replace(/TOP-TIER HEAVY CLONE\s*\(NOT[^)]*\)/gi, "CURATED EDITION")
+          .replace(/TOP-TIER HEAVY CLONE/gi, "CURATED EDITION")
+          .replace(/NOT\s*₹?\s*2K[–-]3K\s*CHEAP GRADE/gi, "CURATED EDITION")
+          .replace(/HEAVY BUILD/gi, "REFINED CRAFT");
+      }
+    }
+  }
 
-    if (/(watch|timepiece|horology|chronograph|dial|submariner|datejust|daytona|nautilus)/.test(text)) {
+  function detectKlxType(text) {
+    const t = (text || "").toLowerCase();
+    if (/(watch|timepiece|horology|chronograph|skeleton|dial|rolex|submariner|datejust|daytona|nautilus)/.test(t)) {
       return "watch";
     }
-    if (/(perfume|fragrance|scent|oud|parfum|cologne|attar)/.test(text)) {
+    if (/(perfume|fragrance|scent|oud|parfum|cologne|attar)/.test(t)) {
       return "perfume";
     }
-    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|loafers|boot|boots)/.test(text)) {
+    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|loafers|boot|boots)/.test(t)) {
       return "footwear";
     }
-    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|bracelet|cuff)/.test(text)) {
+    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|bracelet|cuff)/.test(t)) {
       return "accessories";
     }
     return "default";
   }
 
-  function runKlxCopyEngine() {
-    const cards = document.querySelectorAll(
-      "[data-klx-product], .product-card, .archive-card, .klx-item, .card"
+  function applyKlxLuxuryLines() {
+    if (!document.body) return;
+    sanitizeTextNodes(document.body);
+
+    const containers = document.querySelectorAll(
+      "[data-klx-product], .product-card, .archive-card, .klx-item, .card, .modal, .product-modal, #productModal, #detailModal, [role='dialog']"
     );
 
-    cards.forEach((card) => {
-      const target = card.querySelector(
-        "[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, p"
+    containers.forEach((box) => {
+      const type = detectKlxType(box.textContent || "");
+      const descEls = box.querySelectorAll(
+        "[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, .modal-desc, p"
       );
-      if (!target) return;
 
-      const cat = resolveKlxCategory(card);
-      target.textContent = KLX_COPY[cat] || KLX_COPY.default;
+      descEls.forEach((el) => {
+        const txt = (el.textContent || "").trim();
+        const isLiveProof = /live dispatch proof|vault inclusions|verification|trust protocol|in private vault/i.test(txt);
+        if (isLiveProof) return;
+
+        if (
+          el.matches("[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, .modal-desc") ||
+          /precision-crafted|kronoluxe|luxury watch|fragrance|footwear|accessory/i.test(txt)
+        ) {
+          el.textContent = KLX_LUXURY_COPY[type] || KLX_LUXURY_COPY.default;
+        }
+      });
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runKlxCopyEngine);
-  } else {
-    runKlxCopyEngine();
-  }
-
-  const klxObserver = new MutationObserver(() => {
-    runKlxCopyEngine();
+  document.addEventListener("click", function () {
+    setTimeout(applyKlxLuxuryLines, 50);
+    setTimeout(applyKlxLuxuryLines, 220);
   });
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyKlxLuxuryLines);
+  } else {
+    applyKlxLuxuryLines();
+  }
+
+  const klxObs = new MutationObserver(() => {
+    applyKlxLuxuryLines();
+  });
   if (document.body) {
-    klxObserver.observe(document.body, { childList: true, subtree: true });
+    klxObs.observe(document.body, { childList: true, subtree: true });
   }
 })();
