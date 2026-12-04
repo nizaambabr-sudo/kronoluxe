@@ -404,7 +404,3 @@ function injectKronoluxeDossier() {
 
 document.addEventListener('DOMContentLoaded', injectKronoluxeDossier);
 document.addEventListener('click', injectKronoluxeDossier);
-<div class="klx-item" data-klx-product data-category="watch">
-  <h3>KRONOLUXE ARCHIVE PIECE</h3>
-  <p class="klx-desc" data-klx-desc></p>
-</div>
