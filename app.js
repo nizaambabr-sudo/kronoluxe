@@ -404,98 +404,200 @@ function injectKronoluxeDossier() {
 
 document.addEventListener('DOMContentLoaded', injectKronoluxeDossier);
 document.addEventListener('click', injectKronoluxeDossier);
+/* ==========================================================================
+   KRONOLUXE — SOVEREIGN MAISON UNIVERSAL AUTOMATION ENGINE
+   Zero class-name dependency | Category-aware | Safe MutationObserver
+   ========================================================================== */
 (function () {
-  const KLX_LUXURY_COPY = {
+  const SOVEREIGN_COPY = {
     watch:
-      "A distinguished luxury watch with timeless presence, refined craftsmanship, and commanding poise.",
+      "Sculpted for commanding wrist presence—balancing architectural dial geometry, deliberate weight, and an unmistakable air of permanence.",
     perfume:
-      "A refined luxury fragrance offering a rich, composed scent profile with lasting character.",
+      "An intoxicating private-house composition—layered with rare, resonant accords that leave an unforgettable signature long after you leave the room.",
     footwear:
-      "A classic luxury footwear piece crafted for effortless poise, clean style, and refined presence.",
+      "Built on sharp architectural lines and composed structure—designed to carry effortless dominance from first step to final impression.",
     accessories:
-      "A refined luxury accessory designed to complete an understated, composed look with distinction.",
+      "Forged in restraint and precision—a singular finishing accent created for those whose details speak before they do.",
     default:
-      "KRONOLUXE presents a new, refined luxury house selecting standout pieces across top-tier collections."
+      "An archive-selected creation chosen for its rare form, commanding finish, and quiet authority."
   };
 
-  function sanitizeTextNodes(root) {
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    let node;
-    while ((node = walker.nextNode())) {
-      const val = node.nodeValue;
-      if (!val) continue;
-      if (/TOP-TIER HEAVY CLONE|NOT\s*₹?\s*2K|CHEAP GRADE|HEAVY BUILD/i.test(val)) {
-        node.nodeValue = val
-          .replace(/TOP-TIER HEAVY CLONE\s*\(NOT[^)]*\)/gi, "CURATED EDITION")
-          .replace(/TOP-TIER HEAVY CLONE/gi, "CURATED EDITION")
-          .replace(/NOT\s*₹?\s*2K[–-]3K\s*CHEAP GRADE/gi, "CURATED EDITION")
-          .replace(/HEAVY BUILD/gi, "REFINED CRAFT");
-      }
+  const TEXT_UPGRADES = [
+    {
+      match: /TOP-TIER\s+HEAVY\s+CLONE[\s\S]*?GRADE\)?/i,
+      replace: "SOVEREIGN EDITION · MASTER FINISH"
+    },
+    {
+      match: /NOT\s*₹?\s*2K\s*[–—-]\s*3K\s*CHEAP\s*GRADE/i,
+      replace: "SOVEREIGN EDITION · MASTER FINISH"
+    },
+    {
+      match: /^\s*BUILD\s*&\s*GRADE\s*$/i,
+      replace: "ARCHIVE STANDARD"
+    },
+    {
+      match: /^\s*VAULT\s+INCLUSIONS\s*$/i,
+      replace: "HOUSE PRESENTATION"
+    },
+    {
+      match: /^\s*LUXURY\s+BOX\s*[•·-]\s*ARCHIVE\s+CARD\s*[•·-]\s*SEAL\s*$/i,
+      replace: "SIGNATURE BOX · ARCHIVE DOSSIER · SEAL"
+    },
+    {
+      match: /^\s*VERIFICATION\s*$/i,
+      replace: "PRIVATE VERIFICATION"
+    },
+    {
+      match: /^\s*TRUST\s+PROTOCOL\s*$/i,
+      replace: "CONCIERGE PROTOCOL"
+    },
+    {
+      match: /100%\s*PRE-DISPATCH\s*TESTED\s*&\s*VERIFIED/i,
+      replace: "INDIVIDUALLY VERIFIED PRIOR TO RELEASE"
+    },
+    {
+      match: /ARCHIVE\s+VALUATION\s*[•·-]\s*INSURED\s+TRANSIT/i,
+      replace: "PRIVATE ARCHIVE · INSURED DISPATCH"
+    },
+    {
+      match: /MULTI-POINT\s+INSPECTED/i,
+      replace: "ATELIER INSPECTED"
+    },
+    {
+      match: /DOUBLE-LAYER\s+SEALED/i,
+      replace: "SIGNATURE VAULT SEAL"
+    },
+    {
+      match: /IN\s+PRIVATE\s+VAULT\s*[—–-]\s*READY\s+FOR\s+DISPATCH/i,
+      replace: "ALLOCATED IN ARCHIVE — READY FOR RELEASE"
+    },
+    {
+      match: /^\s*PROCEED\s+TO\s+PRIVATE\s+CONCIERGE\s*$/i,
+      replace: "ACQUIRE VIA PRIVATE CONCIERGE"
     }
-  }
+  ];
 
-  function detectKlxType(text) {
-    const t = (text || "").toLowerCase();
-    if (/(watch|timepiece|horology|chronograph|skeleton|dial|rolex|submariner|datejust|daytona|nautilus)/.test(t)) {
-      return "watch";
-    }
-    if (/(perfume|fragrance|scent|oud|parfum|cologne|attar)/.test(t)) {
+  function detectCategory(titleText) {
+    const t = (titleText || "").toLowerCase();
+    if (/(perfume|fragrance|scent|oud|parfum|cologne|attar|elixir|eau\s+de|mist|sauvage|aventus|baccarat|tom\s+ford|creed|dior\s+homme)/.test(t)) {
       return "perfume";
     }
-    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|loafers|boot|boots)/.test(t)) {
+    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|loafers|boot|boots|slide|slides|moccasin|derby|oxford|jordan|dunk|trainer)/.test(t)) {
       return "footwear";
     }
-    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|bracelet|cuff)/.test(t)) {
+    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|shade|bracelet|cuff|cardholder|bag|clutch|ring|chain|vacuum|car\s+vac)/.test(t)) {
       return "accessories";
+    }
+    if (/(watch|timepiece|horology|chronograph|skeleton|automatic|dial|rolex|omega|patek|audemars|cartier|hublot|tissot|submariner|datejust|daytona|nautilus|gmt|oyster|two\s+tone)/.test(t)) {
+      return "watch";
     }
     return "default";
   }
 
-  function applyKlxLuxuryLines() {
+  function findNearestProductTitle(el) {
+    let parent = el.parentElement;
+    for (let depth = 0; depth < 6 && parent && parent !== document.body; depth++) {
+      const heading = parent.querySelector("h1, h2, h3, [class*='title'], [id*='title']");
+      if (heading && heading.textContent.trim().length > 2) {
+        return heading.textContent.trim();
+      }
+      parent = parent.parentElement;
+    }
+    return document.title || "";
+  }
+
+  function isLegacyOrManagedDescription(el) {
+    if (el.dataset && el.dataset.klxManaged === "desc") return true;
+    const txt = (el.textContent || "").trim();
+    if (!txt || txt.length < 30 || txt.length > 420) return false;
+    return /precision-crafted\s+timepiece|scratch-resistant\s+crystal|weighted\s+luxury\s+casing|double-layer\s+vault\s+presentation|crafted\s+with\s+balanced\s+proportions|a\s+top-level.*luxury|a\s+heavy-build\s+luxury|a\s+refined\s+luxury\s+timepiece|a\s+distinguished\s+luxury/i.test(txt);
+  }
+
+  let observer = null;
+  let scheduled = false;
+
+  function runSovereignEngine() {
     if (!document.body) return;
-    sanitizeTextNodes(document.body);
+    if (observer) observer.disconnect();
 
-    const containers = document.querySelectorAll(
-      "[data-klx-product], .product-card, .archive-card, .klx-item, .card, .modal, .product-modal, #productModal, #detailModal, [role='dialog']"
-    );
+    try {
+      // 1. Upgrade all legacy badges, clone labels, and CTA wording globally
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement ? node.parentElement.tagName : "";
+        if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
 
-    containers.forEach((box) => {
-      const type = detectKlxType(box.textContent || "");
-      const descEls = box.querySelectorAll(
-        "[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, .modal-desc, p"
-      );
+        let val = node.nodeValue;
+        if (!val || !val.trim()) continue;
 
-      descEls.forEach((el) => {
-        const txt = (el.textContent || "").trim();
-        const isLiveProof = /live dispatch proof|vault inclusions|verification|trust protocol|in private vault/i.test(txt);
-        if (isLiveProof) return;
-
-        if (
-          el.matches("[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, .modal-desc") ||
-          /precision-crafted|kronoluxe|luxury watch|fragrance|footwear|accessory/i.test(txt)
-        ) {
-          el.textContent = KLX_LUXURY_COPY[type] || KLX_LUXURY_COPY.default;
+        let updated = val;
+        for (let i = 0; i < TEXT_UPGRADES.length; i++) {
+          if (TEXT_UPGRADES[i].match.test(updated)) {
+            updated = updated.replace(TEXT_UPGRADES[i].match, TEXT_UPGRADES[i].replace);
+          }
         }
-      });
+        if (updated !== val) {
+          node.nodeValue = updated;
+        }
+      }
+
+      // 2. Replace product descriptions dynamically based on the active product's own title
+      const candidates = document.querySelectorAll("p, div, span");
+      for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        if (el.closest("#klx-maison-manifesto")) continue;
+        if (el.children.length > 0) continue;
+
+        if (isLegacyOrManagedDescription(el)) {
+          const title = findNearestProductTitle(el);
+          const category = detectCategory(title);
+          const nextCopy = SOVEREIGN_COPY[category] || SOVEREIGN_COPY.default;
+
+          el.dataset.klxManaged = "desc";
+          if (el.textContent.trim() !== nextCopy) {
+            el.textContent = nextCopy;
+          }
+        }
+      }
+    } finally {
+      if (observer && document.body) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+      }
+    }
+  }
+
+  function scheduleRun() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      runSovereignEngine();
     });
   }
 
-  document.addEventListener("click", function () {
-    setTimeout(applyKlxLuxuryLines, 50);
-    setTimeout(applyKlxLuxuryLines, 220);
-  });
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyKlxLuxuryLines);
+    document.addEventListener("DOMContentLoaded", runSovereignEngine);
   } else {
-    applyKlxLuxuryLines();
+    runSovereignEngine();
   }
 
-  const klxObs = new MutationObserver(() => {
-    applyKlxLuxuryLines();
+  window.addEventListener("load", runSovereignEngine);
+  document.addEventListener("click", function () {
+    setTimeout(runSovereignEngine, 30);
+    setTimeout(runSovereignEngine, 180);
   });
+
+  observer = new MutationObserver(scheduleRun);
   if (document.body) {
-    klxObs.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
   }
 })();
