@@ -112,8 +112,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "SOVEREIGN EDITION · MASTER FINISH",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "SIGNATURE BOX · ARCHIVE DOSSIER · SEAL",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "INDIVIDUALLY VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "VERIFIED PRIOR TO RELEASE · FINAL SALE"
   },
   perfume: {
     desc: "An intoxicating private-house composition—layered with rare, resonant accords that leave an unforgettable signature long after you leave the room.",
@@ -121,8 +121,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "PRIVATE HOUSE EXTRAIT · LONG-TRAIL",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "SCULPTED GLASS FLACON · ARCHIVE BOX",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "SEALED & VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "SEALED & VERIFIED · FINAL SALE"
   },
   footwear: {
     desc: "Built on sharp architectural lines and composed structure—designed to carry effortless dominance from first step to final impression.",
@@ -130,8 +130,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "CURATED ARCHIVE LOT · MASTER FINISH",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "COLLECTOR BOX · DUST BAG · ARCHIVE CARD",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "STITCH & FINISH VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "INSPECTED PRIOR TO RELEASE · FINAL SALE"
   },
   electronics: {
     desc: "Precision-engineered for effortless performance—combining clean industrial form with dependable, high-output execution.",
@@ -139,8 +139,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "MASTER EDITION · PRECISION SPEC",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "COMPLETE SEALED KIT · ARCHIVE BOX",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "LIVE PERFORMANCE VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "LIVE POWER-VERIFIED · FINAL SALE"
   },
   accessories: {
     desc: "Forged in restraint and precision—a singular finishing accent created for those whose details speak before they do.",
@@ -148,8 +148,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "SOVEREIGN EDITION · ARCHITECTURAL FINISH",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "SIGNATURE CASE · CARE CLOTH · SEAL",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "SURFACE & DETAIL VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "FINISH VERIFIED · FINAL SALE"
   },
   default: {
     desc: "An archive-selected creation chosen for its rare form, commanding finish, and quiet authority.",
@@ -157,8 +157,8 @@ const SOVEREIGN_PROFILES = {
     spec1Val: "SOVEREIGN EDITION · MASTER FINISH",
     spec2Title: "HOUSE PRESENTATION",
     spec2Val: "SIGNATURE BOX · ARCHIVE DOSSIER · SEAL",
-    spec4Title: "CONCIERGE PROTOCOL",
-    spec4Val: "INDIVIDUALLY VERIFIED PRIOR TO RELEASE"
+    spec4Title: "RELEASE TERMS",
+    spec4Val: "INDIVIDUALLY VERIFIED · FINAL SALE"
   }
 };
 
@@ -166,18 +166,16 @@ function detectMaisonCategory(prod) {
   const cat = String(prod?.cat || prod?.category || '').toLowerCase();
   const name = String(prod?.name || '').toLowerCase();
 
-  // 1. Pehle Supabase ki exact category check karein
   if (/(perfume|fragrance|scent|attar|parfum)/.test(cat)) return 'perfume';
   if (/(shoe|footwear|sneaker|daily|boot|loafer)/.test(cat)) return 'footwear';
   if (/(electronic|gadget|tech|audio)/.test(cat)) return 'electronics';
   if (/(accessor|eyewear|sunglass|wallet|belt|bag|jewel)/.test(cat)) return 'accessories';
   if (/(watch|timepiece|horology)/.test(cat)) return 'watch';
 
-  // 2. Fallback: Product ke naam se smart detection
   if (/(parfum|perfume|fragrance|amouage|tom ford|giò|gio|armani|creed|sauvage|oud|scent|aromatic|elixir|eau de|cologne|attar|baccarat)/.test(name)) {
     return 'perfume';
   }
-  if (/(shoe|sneaker|jordan|nike|new balance|adidas|puma|yeezy|boot|loafer|slide|footwear|dunk|moccasin|derby|oxford)/.test(name)) {
+  if (/(shoe|sneaker|jordan|nike|new balance|adidas|puma|yeezy|boot|loafer|slide|footwear|dunk|moccasin|derby|oxford|running)/.test(name)) {
     return 'footwear';
   }
   if (/(electronic|vacuum|cleaner|airpod|earbud|headphone|speaker|charger|battery|wireless|gadget|trimmer|dryer)/.test(name)) {
@@ -186,7 +184,7 @@ function detectMaisonCategory(prod) {
   if (/(sunglass|eyewear|shade|wallet|belt|bag|clutch|cardholder|bracelet|ring|pen|lighter|cuff|chain)/.test(name)) {
     return 'accessories';
   }
-  if (/(watch|timepiece|skeleton|automatic|chronograph|dial|rolex|omega|patek|audemars|cartier|hublot|tissot|submariner|datejust|daytona|nautilus|gmt|oyster|two tone)/.test(name)) {
+  if (/(watch|timepiece|skeleton|automatic|chronograph|dial|rolex|omega|patek|audemars|cartier|hublot|tissot|seiko|submariner|datejust|daytona|nautilus|gmt|oyster|two tone)/.test(name)) {
     return 'watch';
   }
 
@@ -297,7 +295,7 @@ function render() {
         </div>
         <h3>${safeTitle}</h3>
         <div class="price">${displayPrice}</div>
-        <button class="order" onclick="openProductModal('${p.id}')">Explore & Acquire</button>
+        <button class="order" onclick="openProductModal('${p.id}')">Explore &amp; Acquire</button>
       </div>`;
   }).join('');
 }
@@ -305,8 +303,22 @@ function render() {
 function filterCat(c, btn) {
   curCat = c;
   document.querySelectorAll('.cats button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   render();
+}
+
+function jumpToArchive(catName) {
+  curCat = catName;
+  document.querySelectorAll('.cats button').forEach(b => {
+    b.classList.remove('active');
+    const oc = b.getAttribute('onclick') || '';
+    if (oc.includes("'" + catName + "'")) {
+      b.classList.add('active');
+    }
+  });
+  render();
+  const target = document.getElementById('collection');
+  if (target) target.scrollIntoView({ behavior: 'smooth' });
 }
 
 function openProductModal(id) {
@@ -382,18 +394,19 @@ function buyNowWhatsapp() {
 
   const refId = "KLX-" + Math.floor(100000 + Math.random() * 900000);
   const text =
-    `🏛️ *MAISON KRONOLUXE — PRIVATE CONCIERGE*\n` +
+    `✦ *MAISON KRONOLUXE — PRIVATE CONCIERGE*\n` +
     `----------------------------------\n` +
     `*Archive Dossier Ref:* ${refId}\n\n` +
     `Greetings, I wish to formally acquire the following archive piece:\n\n` +
-    `▪ *Creation / Edition:* ${title}\n` +
+    `▪ *Creation / Reference:* ${title}\n` +
     `▪ *Archive Allocation:* ${price} (${curCountry})\n` +
-    `▪ *Presentation:* Signature Vault Sealed\n\n` +
+    `▪ *Presentation:* Signature Vault Sealed\n` +
+    `▪ *Terms:* Final Sale · Live Video Approval Prior to Dispatch\n\n` +
     `*Client Dispatch Credentials:*\n` +
     `▪ *Client Name:* ${name}\n` +
     `▪ *Direct Line:* ${number}\n` +
     `▪ *Destination:* ${address}\n\n` +
-    `Please initiate live WhatsApp video verification and insured release.`;
+    `Please initiate live WhatsApp video verification and release.`;
 
   window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
 }
@@ -418,27 +431,27 @@ document.addEventListener('load', function (e) {
   }
 }, true);
 
-// DIRECTOR LUXURY LEGAL DOSSIER POPUP
+// SOVEREIGN LEGAL DOSSIER POPUPS (Zero Location | Strict Final Sale & Risk Transfer)
 const legalDocs = {
   '#authenticity': {
-    title: 'ARCHIVE GRADE & CRAFTSMANSHIP DISCLOSURE',
-    body: 'Every piece in the KRONOLUXE Archive is curated and inspected for master-grade aesthetics, weight, and material finish. KRONOLUXE is an independent private archive and is not an authorized dealer of third-party luxury houses. Items are offered strictly at archive/tribute valuation with full transparency.'
+    title: 'ARCHIVE STANDARD & INDEPENDENT DISCLOSURE',
+    body: 'MAISON KRONOLUXE (EST. 2026) is an independent private archive and curated tribute studio. We are not affiliated with, endorsed by, or an authorized dealer of any third-party trademarked luxury house. Every timepiece, fragrance, footwear piece, and curated object is presented strictly as an independent archive edition on an as-is basis at the stated valuation.'
   },
   '#inspection': {
-    title: 'ATELIER INSPECTION & LIVE VIDEO PROOF',
-    body: 'Before any parcel leaves our Hyderabad archive, our team records a live, unedited WhatsApp video of your exact watch, sneaker, or fragrance alongside your shipping label. Release occurs ONLY after you inspect and approve this video proof.'
+    title: 'MANDATORY LIVE PRE-RELEASE VIEWING',
+    body: 'Before any allocation is sealed for transit, our concierge desk shares a live, unedited WhatsApp video of your exact piece—demonstrating finish, appearance, and power/operation where applicable—alongside your dispatch dossier. Dispatch occurs strictly after your explicit approval of this live verification.'
   },
   '#privacy': {
-    title: 'CLIENT PRIVACY & DISCRETION POLICY',
-    body: 'KRONOLUXE operates as a private concierge archive. Client identities, acquisition records, and dispatch addresses are strictly confidential and never shared with third-party entities.'
+    title: 'CLIENT DISCRETION & PRIVACY PROTOCOL',
+    body: 'MAISON KRONOLUXE operates as a private client desk. Client names, contact lines, acquisition records, and delivery credentials are held in strict confidence and are never shared with third-party marketing entities.'
   },
   '#terms': {
-    title: 'TERMS OF ACQUISITION & WAIVER OF CLAIMS',
-    body: 'By placing an order with KRONOLUXE, the client acknowledges the independent tribute/archive nature of the product and its pricing. Once the pre-dispatch live video is approved by the client on WhatsApp, the sale is final. No legal claims, chargebacks, or misrepresentation disputes regarding brand origin will be entertained post-dispatch. Exclusive jurisdiction: Hyderabad Courts.'
+    title: 'FINAL SALE, NO-RETURN & LIABILITY WAIVER',
+    body: 'All allocations from MAISON KRONOLUXE are strictly final, non-returnable, non-exchangeable, and non-refundable. Approval of the mandatory pre-dispatch live WhatsApp video constitutes complete inspection and irrevocable acceptance of the piece in as-is condition. Once delivered, complete ownership, operation, care, and risk transfer exclusively to the recipient. MAISON KRONOLUXE provides no post-delivery warranty and accepts zero liability for any subsequent wear, breakage, misuse, electrical or mechanical failure, fragrance reaction, or accidental damage arising after delivery.'
   },
   '#shipping': {
-    title: 'INSURED ARCHIVE DISPATCH & UNBOXING PROTOCOL',
-    body: 'All parcels are double-layer sealed from Hyderabad. In the rare case of physical transit damage, a continuous 360-degree unedited parcel opening video (from sealed packet to product) is mandatory within 24 hours of delivery for exchange eligibility.'
+    title: 'INSURED TRANSIT & OWNERSHIP TRANSFER',
+    body: 'Every parcel departs in signature double-layer protective sealing under tracked express transit. Our responsibility concludes strictly upon confirmed delivery to the destination provided by the client. All subsequent handling, storage, charging, usage, and upkeep remain the sole responsibility of the recipient.'
   }
 };
 
@@ -452,16 +465,16 @@ document.querySelectorAll('.footer-links-col a').forEach(link => {
       if (!modal) {
         modal = document.createElement('div');
         modal.id = 'kronoLegalModal';
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);';
         document.body.appendChild(modal);
       }
       modal.innerHTML = `
-        <div style="background:#080808;border:1px solid #c5a059;max-width:540px;width:100%;padding:40px;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.9);">
-          <div style="color:#c5a059;font-size:22px;margin-bottom:10px;">♛</div>
-          <p style="color:#c5a059;font-size:10px;letter-spacing:3px;margin:0 0 10px 0;font-family:sans-serif;">KRONOLUXE OFFICIAL DOSSIER</p>
-          <h3 style="color:#fff;font-family:serif;font-size:18px;letter-spacing:2px;margin:0 0 20px 0;">${doc.title}</h3>
-          <p style="color:#aaa;font-family:sans-serif;font-size:13.5px;line-height:1.8;margin-bottom:30px;">${doc.body}</p>
-          <button onclick="document.getElementById('kronoLegalModal').style.display='none'" style="background:transparent;border:1px solid #c5a059;color:#c5a059;padding:10px 28px;font-size:11px;letter-spacing:2px;cursor:pointer;">CLOSE DOSSIER</button>
+        <div style="background:#080808;border:1px solid rgba(200,169,106,0.55);max-width:560px;width:100%;padding:42px 36px;text-align:center;position:relative;box-shadow:0 24px 70px rgba(0,0,0,0.95);">
+          <div style="width:36px;height:1px;background:#c8a96a;margin:0 auto 18px;"></div>
+          <p style="color:#c8a96a;font-size:10px;letter-spacing:4px;margin:0 0 12px 0;font-family:'Montserrat',sans-serif;text-transform:uppercase;">MAISON KRONOLUXE &middot; EST. 2026</p>
+          <h3 style="color:#ffffff;font-family:'Cinzel',Georgia,serif;font-size:17px;letter-spacing:2px;margin:0 0 20px 0;font-weight:400;">${doc.title}</h3>
+          <p style="color:#a9a295;font-family:'Montserrat',sans-serif;font-size:13px;line-height:1.85;margin-bottom:32px;">${doc.body}</p>
+          <button onclick="document.getElementById('kronoLegalModal').style.display='none'" style="background:transparent;border:1px solid #c8a96a;color:#c8a96a;padding:11px 30px;font-size:10.5px;letter-spacing:3px;cursor:pointer;font-family:'Montserrat',sans-serif;text-transform:uppercase;">CLOSE DOSSIER</button>
         </div>
       `;
       modal.style.display = 'flex';
