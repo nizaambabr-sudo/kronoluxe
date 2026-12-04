@@ -404,3 +404,71 @@ function injectKronoluxeDossier() {
 
 document.addEventListener('DOMContentLoaded', injectKronoluxeDossier);
 document.addEventListener('click', injectKronoluxeDossier);
+(function () {
+  const KLX_COPY = {
+    watch:
+      "A heavy-build luxury watch crafted with a refined, commanding presence and substantial finish.",
+    perfume:
+      "A distinguished luxury fragrance offering an elevated scent profile and lasting character.",
+    footwear:
+      "A refined luxury footwear piece designed for confident wear, clean presence, and effortless style.",
+    accessories:
+      "A sharp luxury accessory crafted to complete a composed look with quiet authority.",
+    default:
+      "A curated luxury piece presented with clean refinement and composed character."
+  };
+
+  function resolveKlxCategory(el) {
+    const text = [
+      el.dataset.category || "",
+      el.getAttribute("data-category") || "",
+      el.textContent || ""
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    if (/(watch|timepiece|horology|chronograph|dial|submariner|datejust|daytona|nautilus)/.test(text)) {
+      return "watch";
+    }
+    if (/(perfume|fragrance|scent|oud|parfum|cologne|attar)/.test(text)) {
+      return "perfume";
+    }
+    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|loafers|boot|boots)/.test(text)) {
+      return "footwear";
+    }
+    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|bracelet|cuff)/.test(text)) {
+      return "accessories";
+    }
+    return "default";
+  }
+
+  function runKlxCopyEngine() {
+    const cards = document.querySelectorAll(
+      "[data-klx-product], .product-card, .archive-card, .klx-item, .card"
+    );
+
+    cards.forEach((card) => {
+      const target = card.querySelector(
+        "[data-klx-desc], .klx-desc, .product-desc, .product-description, .archive-desc, p"
+      );
+      if (!target) return;
+
+      const cat = resolveKlxCategory(card);
+      target.textContent = KLX_COPY[cat] || KLX_COPY.default;
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runKlxCopyEngine);
+  } else {
+    runKlxCopyEngine();
+  }
+
+  const klxObserver = new MutationObserver(() => {
+    runKlxCopyEngine();
+  });
+
+  if (document.body) {
+    klxObserver.observe(document.body, { childList: true, subtree: true });
+  }
+})();
