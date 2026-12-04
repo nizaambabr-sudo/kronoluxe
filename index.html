@@ -508,5 +508,74 @@
   };
 })();
 </script>
+  <!-- KRONOLUXE AUTO CATEGORY DESCRIPTION ENGINE -->
+<script>
+(function () {
+  const KLX_TEMPLATES = {
+    watch:
+      "A heavy-build luxury timepiece crafted with a refined, commanding presence and substantial finish.",
+    perfume:
+      "An elevated luxury fragrance offering a distinguished, lasting scent profile with refined character.",
+    footwear:
+      "A statement luxury footwear piece designed for refined presence, confident wear, and effortless style.",
+    accessories:
+      "A distinguished luxury accessory crafted to complete a sharp, composed look with quiet authority.",
+    default:
+      "A curated luxury piece presented with clean refinement and composed character."
+  };
+
+  function detectCategory(product) {
+    const raw = [
+      product.dataset.category || "",
+      product.getAttribute("data-category") || "",
+      product.textContent || ""
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    if (/(watch|timepiece|horology|chronograph|nautilus|skeleton|dial)/.test(raw)) {
+      return "watch";
+    }
+    if (/(perfume|fragrance|scent|oud|parfum|cologne)/.test(raw)) {
+      return "perfume";
+    }
+    if (/(shoe|shoes|footwear|sneaker|sneakers|loafer|boot)/.test(raw)) {
+      return "footwear";
+    }
+    if (/(accessor|accessory|accessories|belt|wallet|sunglass|eyewear|bracelet|cuff)/.test(raw)) {
+      return "accessories";
+    }
+    return "default";
+  }
+
+  function applyKronoluxeDescriptions() {
+    const cards = document.querySelectorAll(
+      "[data-klx-product], .product-card, .archive-card, .klx-item"
+    );
+
+    cards.forEach((card) => {
+      const descEl = card.querySelector(
+        "[data-klx-desc], .klx-desc, .product-description, .archive-desc"
+      );
+      if (!descEl) return;
+
+      const cat = detectCategory(card);
+      descEl.textContent = KLX_TEMPLATES[cat] || KLX_TEMPLATES.default;
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyKronoluxeDescriptions);
+  } else {
+    applyKronoluxeDescriptions();
+  }
+
+  // Dynamic / React / SPA updates ke liye observer
+  const observer = new MutationObserver(() => {
+    applyKronoluxeDescriptions();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
